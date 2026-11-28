@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% block title %}Mes cours{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mes cours</h1><p>Créez, organisez et suivez vos cours.</p></div>
+  <a class="btn btn-primary" href="{% url 'courses:create' %}"><i class="bi bi-plus-lg me-1"></i>Nouveau cours</a></div>
+<div class="row g-4">
+{% for c in courses %}
+  <div class="col-md-6 col-xl-4">
+    <article class="panel course-card">
+      {% include "components/cover.html" with course=c %}
+      <div class="body">
+        <div class="d-flex flex-wrap gap-1">
+          <span class="chip {% if c.status == 'published' %}ok{% elif c.status == 'draft' %}warn{% endif %}">{{ c.get_status_display }}</span>
+          {% if c.category %}<span class="chip info">{{ c.category.name }}</span>{% endif %}
+        </div>
+        <h3><a href="{% url 'courses:detail' c.pk %}">{{ c.title }}</a></h3>
+        <div class="meta"><span><i class="bi bi-people"></i>{{ c.student_count }} étudiant{{ c.student_count|pluralize }}</span><span><i class="bi bi-play-circle"></i>{{ c.lesson_total }} leçon{{ c.lesson_total|pluralize }}</span></div>
+        <div class="d-flex flex-wrap gap-2 mt-auto pt-2">
+          <a class="btn btn-primary btn-sm" href="{% url 'courses:manage' c.pk %}">Gérer le contenu</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'courses:students' c.pk %}">Étudiants</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'communication:forum' c.pk %}">Forum</a>
+        </div>
+      </div>
+    </article>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="panel">{% include "components/empty.html" with icon="journal-plus" title="Vous n'avez pas encore de cours" text="Créez votre premier cours puis ajoutez chapitres, leçons et évaluations." action_url="/courses/create/" action_label="Créer un cours" %}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

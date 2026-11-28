@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'courses:manage' course.pk %}">{{ course.title }}</a> / {{ chapter.title }}</div><h1>{{ title }}</h1></div></div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="panel"><div class="panel-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form.html" %}
+      <button class="btn btn-primary" type="submit">Enregistrer la leçon</button> <a class="btn btn-ghost" href="{% url 'courses:manage' course.pk %}">Retour au plan</a></form>
+  </div></div></div>
+  <div class="col-lg-5">
+  {% if lesson %}
+    <div class="panel mb-4"><div class="panel-head"><h2>Ressources</h2></div>
+      {% for r in resources %}
+        <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom">
+          <i class="bi bi-{% if r.kind == 'video' %}camera-video{% elif r.kind == 'link' %}link-45deg{% else %}file-earmark-text{% endif %} fs-5 muted"></i>
+          <div class="flex-grow-1" style="min-width:0"><div class="text-truncate">{{ r.title }}</div><div class="small-muted">{{ r.get_kind_display }}{% if r.original_name %} · {{ r.original_name }}{% endif %}</div></div>
+          <form method="post" action="{% url 'courses:resource_delete' r.pk %}" data-confirm="Supprimer cette ressource ?">{% csrf_token %}<button class="btn btn-ghost btn-sm text-danger" aria-label="Supprimer"><i class="bi bi-trash"></i></button></form>
+        </div>
+      {% empty %}<div class="empty py-4">Aucune ressource pour cette leçon.</div>{% endfor %}
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Ajouter une ressource</h3></div><div class="panel-body">
+      <form method="post" action="{% url 'courses:resource_add' lesson.pk %}" enctype="multipart/form-data" novalidate>{% csrf_token %}
+        {% include "components/form.html" with form=resource_form %}
+        <p class="small-muted">PDF, Office, images, ZIP ou MP4 (50 Mo max). Pour une vidéo en ligne ou un site, collez simplement le lien.</p>
+        <button class="btn btn-primary" type="submit">Ajouter</button></form>
+    </div></div>
+  {% else %}
+    <div class="panel"><div class="panel-body small-muted">Enregistrez d'abord la leçon : vous pourrez ensuite y joindre des PDF, des vidéos et des liens.</div></div>
+  {% endif %}
+  </div>
+</div>
+{% endblock %}

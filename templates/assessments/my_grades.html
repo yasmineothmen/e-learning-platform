@@ -1,0 +1,15 @@
+{% extends "layouts/app.html" %}
+{% block title %}Mes notes{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mes notes</h1><p>Devoirs corrigés et résultats de quiz.</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Devoirs</h2></div>
+    {% for g in grades %}<a class="d-block px-3 py-3 border-bottom text-decoration-none" href="{% url 'assessments:assignment_detail' g.submission.assignment.pk %}">
+      <div class="d-flex justify-content-between"><strong>{{ g.submission.assignment.title }}</strong><span class="chip info">{{ g.value|floatformat:"-2" }} / {{ g.submission.assignment.max_grade }}</span></div>
+      <div class="small-muted">{{ g.submission.assignment.course.title }} · publiée le {{ g.published_at|date:"d/m/Y" }}</div>{% if g.feedback %}<div class="small mt-1 text-body">{{ g.feedback|truncatechars:120 }}</div>{% endif %}</a>
+    {% empty %}{% include "components/empty.html" with icon="award" title="Aucune note publiée" text="Vos notes apparaîtront ici dès que l'enseignant les publiera." %}{% endfor %}</div></div>
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Quiz</h2></div>
+    {% for a in attempts %}<a class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom text-decoration-none" href="{% url 'assessments:attempt_result' a.pk %}"><span><strong>{{ a.quiz.title }}</strong><span class="d-block small-muted">{{ a.quiz.course.title }} · {{ a.submitted_at|date:"d/m/Y" }}</span></span><span class="chip {% if a.passed %}ok{% else %}bad{% endif %}">{{ a.score }}/{{ a.max_score }} · {{ a.percent }} %</span></a>
+    {% empty %}{% include "components/empty.html" with icon="patch-question" title="Aucun quiz passé" text="Vos résultats de quiz apparaîtront ici." %}{% endfor %}</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "layouts/app.html" %}
+{% block title %}Résultats · {{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'assessments:quiz_detail' quiz.pk %}">{{ quiz.title }}</a> / Résultats</div><h1>Résultats du quiz</h1><p>{{ participants }} participant{{ participants|pluralize }}{% if avg is not None %} · moyenne des meilleures tentatives : <strong>{{ avg }} %</strong>{% endif %}</p></div></div>
+<div class="panel"><div class="table-wrap"><table class="table-x">
+  <thead><tr><th>Étudiant</th><th>Date</th><th>Score</th><th>Résultat</th><th></th></tr></thead><tbody>
+  {% for a in attempts %}<tr><td>{{ a.student.display_name }}</td><td>{{ a.submitted_at|date:"d/m/Y H:i" }}</td><td>{{ a.score }} / {{ a.max_score }}</td><td><span class="chip {% if a.passed %}ok{% else %}bad{% endif %}">{{ a.percent }} %</span></td><td class="text-end"><a href="{% url 'assessments:attempt_result' a.pk %}">Détail</a></td></tr>
+  {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="clipboard-data" title="Aucune tentative" text="Les résultats apparaîtront dès que des étudiants auront passé le quiz." %}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}

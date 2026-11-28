@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Accueil{% endblock %}
+{% block body %}
+<div class="container">
+  <nav class="landing-nav">
+    <a class="brand" href="/"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>{{ platform.name }}</a>
+    <div class="d-flex gap-2">
+      <a class="btn btn-ghost" href="{% url 'accounts:login' %}">Se connecter</a>
+      {% if platform.allow_registration %}<a class="btn btn-primary" href="{% url 'accounts:register' %}">Créer un compte</a>{% endif %}
+    </div>
+  </nav>
+  <section class="hero row align-items-center g-5">
+    <div class="col-lg-6">
+      <h1>Vos cours, vos devoirs et votre progression au même endroit.</h1>
+      <p class="lead mt-3">{{ platform.welcome_message }}</p>
+      <div class="d-flex gap-2 mt-4">
+        {% if platform.allow_registration %}<a class="btn btn-primary btn-lg" href="{% url 'accounts:register' %}">Commencer à apprendre</a>{% endif %}
+        <a class="btn btn-ghost btn-lg" href="{% url 'accounts:login' %}">J'ai déjà un compte</a>
+      </div>
+      <div class="count-strip">
+        <div><strong>{{ course_count }}</strong><span>cours publiés</span></div>
+        <div><strong>{{ teacher_count }}</strong><span>enseignants</span></div>
+        <div><strong>{{ student_count }}</strong><span>étudiants</span></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="panel">
+        <div class="panel-head"><h2>Derniers cours publiés</h2></div>
+        {% for c in featured %}
+          <a class="d-flex gap-3 align-items-center p-3 border-bottom text-decoration-none" href="{% url 'accounts:login' %}?next={% url 'courses:detail' c.pk %}">
+            <span class="cover cov-{{ c.id|divisibleby:2|yesno:'0,1' }}" style="width:56px;height:56px;border-radius:10px;font-size:1.3rem;aspect-ratio:1">{{ c.title|slice:":1"|upper }}</span>
+            <span><strong class="d-block" style="color:var(--ink)">{{ c.title }}</strong><span class="small-muted">{{ c.teacher.display_name }}{% if c.category %} · {{ c.category.name }}{% endif %} · {{ c.get_level_display }}</span></span>
+          </a>
+        {% empty %}
+          {% include "components/empty.html" with icon="journal" title="Aucun cours publié" text="Les premiers cours apparaîtront ici dès leur publication." %}
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

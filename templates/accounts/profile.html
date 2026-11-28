@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mon profil</h1><p>{{ user.get_role_display }} · {{ user.username }}</p></div>
+  <a class="btn btn-ghost" href="{% url 'accounts:password_change' %}"><i class="bi bi-key me-1"></i>Changer le mot de passe</a></div>
+<form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Informations</h2></div><div class="panel-body">{% include "components/form.html" with form=info_form %}</div></div></div>
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Profil public</h2></div><div class="panel-body">
+    <div class="d-flex align-items-center gap-3 mb-3"><span class="avatar avatar-lg">{% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" alt="">{% else %}{{ user|initials }}{% endif %}</span><span class="small-muted">Image JPG ou PNG, 3 Mo maximum.</span></div>
+    {% include "components/form.html" with form=prof_form %}</div></div></div>
+</div>
+<button class="btn btn-primary mt-4" type="submit">Enregistrer le profil</button>
+</form>
+{% endblock %}

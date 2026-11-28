@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'courses:detail' quiz.course.pk %}">{{ quiz.course.title }}</a> / Quiz</div><h1>{{ quiz.title }}</h1><p>Tentative {{ used|add:1 }} sur {{ quiz.max_attempts }}. Vous ne pourrez pas modifier vos réponses après l'envoi.</p></div></div>
+<form method="post" style="max-width:820px" data-confirm="Envoyer vos réponses ? Vous ne pourrez plus les modifier.">{% csrf_token %}
+{% for q in questions %}
+  <fieldset class="q-card">
+    <legend class="h6 mb-2" style="font-family:inherit"><span class="muted">{{ forloop.counter }}.</span> {{ q.text }} <span class="chip ms-1">{{ q.points }} pt{{ q.points|pluralize }}</span></legend>
+    {% if q.qtype == 'text' %}
+      <input class="form-control" type="text" name="q{{ q.id }}" maxlength="500" placeholder="Votre réponse" autocomplete="off">
+    {% else %}
+      <div class="small-muted mb-2">{% if q.qtype == 'multiple' %}Plusieurs réponses possibles.{% else %}Une seule réponse.{% endif %}</div>
+      {% for c in q.choices.all %}
+        <label class="opt"><input class="form-check-input" type="{% if q.qtype == 'multiple' %}checkbox{% else %}radio{% endif %}" name="q{{ q.id }}" value="{{ c.id }}"><span>{{ c.text }}</span></label>
+      {% endfor %}
+    {% endif %}
+  </fieldset>
+{% endfor %}
+<button class="btn btn-primary btn-lg" type="submit">Envoyer mes réponses</button>
+</form>
+{% endblock %}

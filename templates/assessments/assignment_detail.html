@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a> / Devoir</div>
+<div class="page-head"><div><h1>{{ a.title }}</h1><p>{% if a.due_date %}À rendre avant le {{ a.due_date|date:"d/m/Y H:i" }} · {% endif %}note sur {{ a.max_grade }}{% if not a.is_published %} · <span class="chip warn">Brouillon</span>{% endif %}</p></div>
+  {% if owner %}<div class="d-flex flex-wrap gap-2"><a class="btn btn-ghost" href="{% url 'assessments:assignment_edit' a.pk %}">Modifier</a>
+    <form method="post" action="{% url 'assessments:publish_grades' a.pk %}" data-confirm="Publier toutes les notes corrigées ? Les étudiants seront notifiés.">{% csrf_token %}<button class="btn btn-primary" {% if not unpublished %}disabled{% endif %}>Publier les notes{% if unpublished %} ({{ unpublished }}){% endif %}</button></form>
+    <form method="post" action="{% url 'assessments:assignment_delete' a.pk %}" data-confirm="Supprimer ce devoir et tous les rendus ?">{% csrf_token %}<button class="btn btn-ghost text-danger">Supprimer</button></form></div>{% endif %}</div>
+<div class="panel mb-4"><div class="panel-body"><div style="white-space:pre-line">{{ a.instructions }}</div>
+  {% if a.attachment %}<a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'assessments:assignment_file' a.pk %}"><i class="bi bi-paperclip me-1"></i>{{ a.attachment_name|default:"Document joint" }}</a>{% endif %}</div></div>
+<div class="panel mb-4"><div class="panel-head"><h2>Rendus ({{ submissions|length }})</h2><span class="small-muted">{{ pending }} à corriger</span></div>
+<div class="table-wrap"><table class="table-x"><thead><tr><th>Étudiant</th><th>Rendu le</th><th>Fichier</th><th>Note</th><th></th></tr></thead><tbody>
+{% for s in submissions %}<tr><td>{{ s.student.display_name }}</td>
+  <td>{{ s.submitted_at|date:"d/m/Y H:i" }}{% if s.is_late %} <span class="chip bad">En retard</span>{% endif %}</td>
+  <td>{% if s.file %}<a href="{% url 'assessments:submission_download' s.pk %}"><i class="bi bi-download me-1"></i>{{ s.original_name|truncatechars:28 }}</a>{% else %}<span class="muted">Texte seul</span>{% endif %}</td>
+  <td>{% if s.grade %}<strong>{{ s.grade.value|floatformat:"-2" }} / {{ a.max_grade }}</strong> {% if s.grade.is_published %}<span class="chip ok">Publiée</span>{% else %}<span class="chip warn">Non publiée</span>{% endif %}{% else %}<span class="chip">À corriger</span>{% endif %}</td>
+  <td class="text-end">{% if owner %}<a class="btn btn-ghost btn-sm" href="{% url 'assessments:submission_grade' s.pk %}">{% if s.grade %}Modifier{% else %}Corriger{% endif %}</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="inbox" title="Aucun rendu" text="Les devoirs envoyés par les étudiants apparaîtront ici." %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% if missing %}<div class="panel"><div class="panel-head"><h3>Pas encore rendu ({{ missing|length }})</h3></div><div class="panel-body">{% for m in missing %}<span class="chip me-1 mb-1">{{ m.display_name }}</span>{% endfor %}</div></div>{% endif %}
+{% endblock %}

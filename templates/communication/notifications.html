@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Notifications</h1></div>
+  <form method="post" action="{% url 'communication:notifications_read_all' %}">{% csrf_token %}<button class="btn btn-ghost" type="submit">Tout marquer comme lu</button></form></div>
+<div class="panel">
+{% for n in page %}
+  <a class="d-flex gap-3 align-items-start px-4 py-3 border-bottom text-decoration-none {% if not n.is_read %}notif-item unread{% endif %}" href="{% url 'communication:notification_open' n.pk %}">
+    <i class="bi bi-{% if n.kind == 'grade' %}award{% elif n.kind == 'message' %}envelope{% elif n.kind == 'assignment' %}file-earmark-text{% elif n.kind == 'quiz' %}patch-question{% elif n.kind == 'forum' %}chat-dots{% else %}journal-bookmark{% endif %} fs-5" style="color:var(--primary)"></i>
+    <span class="flex-grow-1 text-body">{{ n.message }}</span><span class="small-muted">{{ n.created_at|date:"d/m/Y H:i" }}</span></a>
+{% empty %}{% include "components/empty.html" with icon="bell-slash" title="Aucune notification" text="Nouveaux cours, devoirs, notes et messages apparaîtront ici." %}{% endfor %}
+</div>
+{% include "components/pagination.html" %}
+{% endblock %}

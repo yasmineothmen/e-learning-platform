@@ -1,0 +1,45 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a> / Quiz</div>
+<div class="page-head">
+  <div><h1>{{ quiz.title }}</h1>
+    <p>{% if quiz.due_date %}À rendre avant le {{ quiz.due_date|date:"d/m/Y H:i" }} · {% endif %}{{ quiz.max_attempts }} tentative{{ quiz.max_attempts|pluralize }} · réussite à {{ quiz.passing_score }} %{% if manager and not quiz.is_published %} · <span class="chip warn">Brouillon</span>{% endif %}</p></div>
+  {% if owner %}<div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-ghost" href="{% url 'assessments:quiz_results' quiz.pk %}"><i class="bi bi-bar-chart me-1"></i>Résultats</a>
+    <a class="btn btn-ghost" href="{% url 'assessments:quiz_edit' quiz.pk %}">Paramètres</a>
+    <form method="post" action="{% url 'assessments:quiz_delete' quiz.pk %}" data-confirm="Supprimer ce quiz et toutes les tentatives ?">{% csrf_token %}<button class="btn btn-ghost text-danger">Supprimer</button></form></div>
+  {% elif manager %}<a class="btn btn-ghost" href="{% url 'assessments:quiz_results' quiz.pk %}">Résultats</a>{% endif %}
+</div>
+{% if quiz.description %}<div class="panel mb-4"><div class="panel-body" style="white-space:pre-line">{{ quiz.description }}</div></div>{% endif %}
+
+{% if manager %}
+<div class="panel">
+  <div class="panel-head"><h2>Questions ({{ questions|length }} · {{ quiz.total_points }} pts)</h2>{% if owner %}<a class="btn btn-primary btn-sm" href="{% url 'assessments:question_add' quiz.pk %}"><i class="bi bi-plus-lg me-1"></i>Ajouter une question</a>{% endif %}</div>
+  {% for q in questions %}
+    <div class="px-4 py-3 border-bottom">
+      <div class="d-flex justify-content-between gap-3"><div><strong>{{ forloop.counter }}. {{ q.text }}</strong><div class="small-muted">{{ q.get_qtype_display }} · {{ q.points }} pt{{ q.points|pluralize }}</div></div>
+        {% if owner %}<div class="d-flex gap-1 align-items-start"><a class="btn btn-ghost btn-sm" href="{% url 'assessments:question_edit' q.pk %}">Modifier</a>
+          <form method="post" action="{% url 'assessments:question_delete' q.pk %}" data-confirm="Supprimer cette question ?">{% csrf_token %}<button class="btn btn-ghost btn-sm text-danger" aria-label="Supprimer"><i class="bi bi-trash"></i></button></form></div>{% endif %}</div>
+      {% if q.qtype == 'text' %}<div class="small-muted mt-1">Réponse attendue : <strong>{{ q.expected_answer }}</strong></div>
+      {% else %}<ul class="mb-0 mt-2 list-unstyled">{% for c in q.choices.all %}<li><i class="bi bi-{% if c.is_correct %}check-circle-fill text-success{% else %}circle muted{% endif %} me-2"></i>{{ c.text }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% empty %}{% include "components/empty.html" with icon="patch-question" title="Aucune question" text="Ajoutez des questions à choix unique, multiples ou à réponse textuelle." %}{% endfor %}
+</div>
+{% else %}
+<div class="row g-4">
+  <div class="col-lg-5"><div class="panel"><div class="panel-body">
+    <p><strong>{{ question_count }}</strong> question{{ question_count|pluralize }} · tentative{{ used|pluralize }} utilisée{{ used|pluralize }} : <strong>{{ used }} / {{ quiz.max_attempts }}</strong></p>
+    {% if can_take %}<a class="btn btn-primary w-100" href="{% url 'assessments:quiz_take' quiz.pk %}">{% if used %}Nouvelle tentative{% else %}Commencer le quiz{% endif %}</a>
+    {% elif quiz.is_closed %}<div class="chip bad">Date limite dépassée</div>
+    {% elif used >= quiz.max_attempts %}<div class="chip warn">Toutes les tentatives sont utilisées</div>
+    {% else %}<div class="chip warn">Quiz sans questions</div>{% endif %}
+  </div></div></div>
+  <div class="col-lg-7"><div class="panel"><div class="panel-head"><h2>Mes tentatives</h2></div>
+    {% for a in attempts %}
+      <a class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom text-decoration-none" href="{% url 'assessments:attempt_result' a.pk %}"><span>{{ a.submitted_at|date:"d/m/Y H:i" }}</span><span><strong>{{ a.score }} / {{ a.max_score }}</strong> <span class="chip {% if a.passed %}ok{% else %}bad{% endif %}">{{ a.percent }} %</span></span></a>
+    {% empty %}<div class="empty py-4">Aucune tentative pour le moment.</div>{% endfor %}
+  </div></div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Connexion{% endblock %}
+{% block auth_content %}
+<h1 class="mb-1">Connexion</h1>
+<p class="muted mb-4">Entrez vos identifiants pour accéder à votre espace.</p>
+<form method="post" novalidate>{% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "components/form.html" %}
+  <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+</form>
+{% if platform.allow_registration %}<p class="mt-4 mb-0 muted">Pas encore de compte ? <a href="{% url 'accounts:register' %}">Créer un compte étudiant</a></p>{% endif %}
+{% endblock %}

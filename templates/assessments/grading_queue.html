@@ -1,0 +1,9 @@
+{% extends "layouts/app.html" %}
+{% block title %}À corriger{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Devoirs à corriger</h1><p>Rendus en attente de correction, du plus ancien au plus récent.</p></div></div>
+<div class="panel"><div class="table-wrap"><table class="table-x"><thead><tr><th>Étudiant</th><th>Devoir</th><th>Cours</th><th>Rendu le</th><th></th></tr></thead><tbody>
+{% for s in subs %}<tr><td>{{ s.student.display_name }}</td><td>{{ s.assignment.title }}</td><td>{{ s.assignment.course.title }}</td><td>{{ s.submitted_at|date:"d/m/Y H:i" }}{% if s.is_late %} <span class="chip bad">En retard</span>{% endif %}</td><td class="text-end"><a class="btn btn-primary btn-sm" href="{% url 'assessments:submission_grade' s.pk %}">Corriger</a></td></tr>
+{% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="check2-all" title="Tout est corrigé" text="Aucun rendu en attente." %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

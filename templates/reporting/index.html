@@ -1,0 +1,9 @@
+{% extends "layouts/app.html" %}
+{% block title %}Rapports{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Rapports par cours</h1><p>Progression, taux de complétion et résultats.</p></div>{% if user.is_admin or user.is_coordinator %}<a class="btn btn-ghost" href="{% url 'reporting:students' %}"><i class="bi bi-people me-1"></i>Suivi des étudiants</a>{% endif %}</div>
+<div class="panel"><div class="table-wrap"><table class="table-x"><thead><tr><th>Cours</th><th>Étudiants</th><th>Progression moy.</th><th>Complétion</th><th>Quiz moy.</th><th>Devoirs moy.</th><th></th></tr></thead><tbody>
+{% for i in items %}<tr><td><strong>{{ i.course.title }}</strong><div class="small-muted">{{ i.course.teacher.display_name }}</div></td><td>{{ i.students }}</td><td>{{ i.avg }} %</td><td>{{ i.completion }} %</td><td>{% if i.quiz is not None %}{{ i.quiz }} %{% else %}–{% endif %}</td><td>{% if i.assign is not None %}{{ i.assign }} %{% else %}–{% endif %}</td><td class="text-end"><a class="btn btn-outline-primary btn-sm" href="{% url 'reporting:course' i.course.pk %}">Ouvrir</a></td></tr>
+{% empty %}<tr><td colspan="7">{% include "components/empty.html" with icon="bar-chart" title="Aucun cours" text="Les rapports apparaîtront dès qu'un cours existe." %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

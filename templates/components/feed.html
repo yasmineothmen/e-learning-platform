@@ -1,0 +1,8 @@
+<ul class="feed">
+{% for a in activities %}
+  <li><i class="bi bi-{% if a.kind == 'lesson' %}check-circle{% elif a.kind == 'quiz' %}patch-question{% elif a.kind == 'submission' %}upload{% elif a.kind == 'grade' %}award{% elif a.kind == 'forum' %}chat-dots{% elif a.kind == 'enroll' %}person-plus{% else %}journal{% endif %}"></i>
+    <span>{% if show_user %}<strong>{{ a.user.display_name }}</strong> · {% endif %}{{ a.text }}</span><span class="when">{{ a.created_at|timesince }}</span></li>
+{% empty %}
+  <li class="justify-content-center text-muted py-4">Aucune activité pour l'instant.</li>
+{% endfor %}
+</ul>

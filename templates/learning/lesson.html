@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a> / {{ lesson.chapter.title }}</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <div class="panel-head"><h1 class="mb-0" style="font-size:1.4rem">{{ lesson.title }}</h1>{% if is_done %}<span class="chip ok"><i class="bi bi-check2-circle"></i>Terminée</span>{% endif %}</div>
+      <div class="panel-body">
+        {% if lesson.content %}<div class="lesson-content">{{ lesson.content }}</div>{% else %}<p class="muted mb-0">Cette leçon n'a pas de texte : consultez les ressources ci-dessous.</p>{% endif %}
+      </div>
+    </div>
+
+    {% if resources %}
+    <div class="panel mt-4"><div class="panel-head"><h2>Ressources</h2></div>
+      {% for r in resources %}
+        <div class="px-3 py-3 border-bottom">
+          <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-{% if r.kind == 'video' %}camera-video{% elif r.kind == 'link' %}link-45deg{% else %}file-earmark-arrow-down{% endif %} fs-4" style="color:var(--primary)"></i>
+            <div class="flex-grow-1"><strong>{{ r.title }}</strong><div class="small-muted">{{ r.get_kind_display }}{% if r.original_name %} · {{ r.original_name }}{% endif %}</div></div>
+            {% if r.file %}
+              {% if r.extension == '.pdf' %}<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="{% url 'courses:resource_download' r.pk %}?inline=1">Ouvrir</a>{% endif %}
+              <a class="btn btn-outline-primary btn-sm" href="{% url 'courses:resource_download' r.pk %}"><i class="bi bi-download me-1"></i>Télécharger</a>
+            {% elif r.url %}<a class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener noreferrer" href="{{ r.url }}">Ouvrir le lien <i class="bi bi-box-arrow-up-right ms-1"></i></a>{% endif %}
+          </div>
+          {% if r.kind == 'video' %}
+            {% with embed=r.url|youtube_embed %}
+              {% if embed %}<div class="ratio ratio-16x9 mt-3"><iframe src="{{ embed }}" title="{{ r.title }}" allowfullscreen loading="lazy"></iframe></div>
+              {% elif r.file and r.extension == '.mp4' %}<video class="w-100 mt-3 rounded" controls preload="metadata" src="{% url 'courses:resource_download' r.pk %}?inline=1"></video>{% endif %}
+            {% endwith %}
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4">
+      <div>{% if prev_lesson %}<a class="btn btn-ghost" href="{% url 'learning:lesson' prev_lesson.pk %}"><i class="bi bi-arrow-left me-1"></i>Précédente</a>{% endif %}</div>
+      {% if enrolled %}
+        <form method="post" action="{% url 'learning:lesson_complete' lesson.pk %}">{% csrf_token %}
+          {% if is_done %}<input type="hidden" name="action" value="undo"><button class="btn btn-ghost" type="submit">Marquer comme non terminée</button>
+          {% else %}<button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Marquer comme terminée</button>{% endif %}
+        </form>
+      {% endif %}
+      <div>{% if next_lesson %}<a class="btn btn-ghost" href="{% url 'learning:lesson' next_lesson.pk %}">Suivante<i class="bi bi-arrow-right ms-1"></i></a>{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel"><div class="panel-head"><h3>Plan du cours</h3></div>
+      {% for ch in chapters %}
+        <div class="outline-chapter"><div class="title" style="font-size:.9rem">{{ ch.title }}</div>
+        {% for ls in ch.lessons.all %}
+          <div class="lesson-row {% if ls.id in completed_ids %}done{% endif %} {% if ls.id == lesson.id %}current{% endif %}">
+            <i class="bi {% if ls.id in completed_ids %}bi-check-circle-fill{% else %}bi-circle{% endif %} tick"></i><a href="{% url 'learning:lesson' ls.pk %}">{{ ls.title }}</a></div>
+        {% endfor %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

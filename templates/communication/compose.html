@@ -1,0 +1,6 @@
+{% extends "layouts/app.html" %}
+{% block title %}Nouveau message{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'communication:inbox' %}">Messages</a> / Nouveau</div><h1>Nouveau message</h1></div></div>
+<div class="panel" style="max-width:720px"><div class="panel-body"><form method="post" novalidate>{% csrf_token %}{% include "components/form.html" %}<button class="btn btn-primary" type="submit">Envoyer</button> <a class="btn btn-ghost" href="{% url 'communication:inbox' %}">Annuler</a></form></div></div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Créer un compte{% endblock %}
+{% block auth_content %}
+<h1 class="mb-1">Créer un compte étudiant</h1>
+<p class="muted mb-4">Les comptes enseignant et responsable sont créés par un administrateur.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% include "components/form.html" %}
+  <button class="btn btn-primary w-100" type="submit">Créer mon compte</button>
+</form>
+<p class="mt-4 mb-0 muted">Déjà inscrit ? <a href="{% url 'accounts:login' %}">Se connecter</a></p>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth">
+  <div class="auth-form">
+    <a href="{% url 'core:home' %}" class="brand mb-4 px-0" style="color:var(--ink)"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>{{ platform.name }}</a>
+    {% include "components/messages.html" %}
+    {% block auth_content %}{% endblock %}
+  </div>
+  <div class="auth-side">
+    <div class="ring small"></div><div class="ring"></div>
+    <h2>{{ platform.welcome_message|default:"Apprenez à votre rythme." }}</h2>
+    <p class="mt-3" style="max-width:42ch">Cours structurés, quiz corrigés automatiquement, devoirs et suivi de progression, au même endroit.</p>
+  </div>
+</div>
+{% endblock %}

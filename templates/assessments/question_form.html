@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% block title %}Question{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'assessments:quiz_detail' quiz.pk %}">{{ quiz.title }}</a> / Question</div><h1>{% if question %}Modifier la question{% else %}Nouvelle question{% endif %}</h1></div></div>
+<form method="post" novalidate>{% csrf_token %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Énoncé</h2></div><div class="panel-body">{% include "components/form.html" %}</div></div></div>
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Propositions</h2></div><div class="panel-body">
+    <p class="small-muted">Pour un choix unique, cochez une seule bonne réponse ; pour des choix multiples, cochez-en plusieurs. Ignoré pour une réponse textuelle. Cochez « Supprimer » pour retirer une proposition.</p>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+    {% for f in formset %}
+      <div class="row g-2 align-items-center mb-2">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        <div class="col">{{ f.text }}{% for e in f.text.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+        <div class="col-auto form-check mb-0">{{ f.is_correct }} <label class="form-check-label small" for="{{ f.is_correct.id_for_label }}">Correcte</label></div>
+        {% if f.instance.pk %}<div class="col-auto form-check mb-0">{{ f.DELETE }} <label class="form-check-label small" for="{{ f.DELETE.id_for_label }}">Supprimer</label></div>{% endif %}
+      </div>
+    {% endfor %}
+  </div></div></div>
+</div>
+<div class="mt-4"><button class="btn btn-primary" type="submit">Enregistrer la question</button> <a class="btn btn-ghost" href="{% url 'assessments:quiz_detail' quiz.pk %}">Annuler</a></div>
+</form>
+{% endblock %}

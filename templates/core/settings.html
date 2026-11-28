@@ -1,0 +1,8 @@
+{% extends "layouts/app.html" %}
+{% block title %}Paramètres{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Paramètres de la plateforme</h1><p>Ces réglages s'appliquent à tous les utilisateurs.</p></div></div>
+<div class="panel" style="max-width:640px"><div class="panel-body">
+  <form method="post" novalidate>{% csrf_token %}{% include "components/form.html" %}<button class="btn btn-primary" type="submit">Enregistrer</button></form>
+</div></div>
+{% endblock %}

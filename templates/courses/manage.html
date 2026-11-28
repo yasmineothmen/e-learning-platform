@@ -1,0 +1,48 @@
+{% extends "layouts/app.html" %}
+{% block title %}Contenu · {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="crumbs"><a href="{% url 'courses:mine' %}">Mes cours</a> / {{ course.title }}</div><h1>Contenu du cours</h1><p><span class="chip {% if course.is_published %}ok{% else %}warn{% endif %}">{{ course.get_status_display }}</span></p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-ghost" href="{% url 'courses:detail' course.pk %}"><i class="bi bi-eye me-1"></i>Aperçu</a>
+    <a class="btn btn-ghost" href="{% url 'courses:edit' course.pk %}"><i class="bi bi-gear me-1"></i>Paramètres</a>
+    <a class="btn btn-ghost" href="{% url 'assessments:quiz_create' course.pk %}"><i class="bi bi-patch-question me-1"></i>Nouveau quiz</a>
+    <a class="btn btn-ghost" href="{% url 'assessments:assignment_create' course.pk %}"><i class="bi bi-file-earmark-text me-1"></i>Nouveau devoir</a>
+  </div>
+</div>
+<div class="panel mb-4"><div class="panel-body">
+  <form class="row g-2 align-items-end" method="post" action="{% url 'courses:chapter_create' course.pk %}">{% csrf_token %}
+    <div class="col-md-4"><label class="form-label" for="id_title">Nouveau chapitre</label><input class="form-control" id="id_title" name="title" maxlength="150" placeholder="Ex. Introduction" required></div>
+    <div class="col-md-5"><label class="form-label" for="id_description">Description (facultatif)</label><input class="form-control" id="id_description" name="description" maxlength="300"></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100" type="submit">Ajouter le chapitre</button></div>
+  </form>
+</div></div>
+
+{% for ch in chapters %}
+<div class="panel mb-3">
+  <div class="panel-head">
+    <div><h3>{{ ch.title }}</h3>{% if ch.description %}<div class="small-muted">{{ ch.description }}</div>{% endif %}</div>
+    <div class="d-flex gap-1 flex-wrap justify-content-end">
+      <form method="post" action="{% url 'courses:chapter_move' ch.pk 'up' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm btn-icon" aria-label="Monter" data-no-loading><i class="bi bi-arrow-up"></i></button></form>
+      <form method="post" action="{% url 'courses:chapter_move' ch.pk 'down' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm btn-icon" aria-label="Descendre" data-no-loading><i class="bi bi-arrow-down"></i></button></form>
+      <a class="btn btn-ghost btn-sm" href="{% url 'courses:chapter_edit' ch.pk %}">Renommer</a>
+      <a class="btn btn-outline-primary btn-sm" href="{% url 'courses:lesson_create' ch.pk %}"><i class="bi bi-plus-lg me-1"></i>Leçon</a>
+      <form method="post" action="{% url 'courses:chapter_delete' ch.pk %}" data-confirm="Supprimer ce chapitre et toutes ses leçons ?">{% csrf_token %}<button class="btn btn-ghost btn-sm text-danger" aria-label="Supprimer le chapitre"><i class="bi bi-trash"></i></button></form>
+    </div>
+  </div>
+  {% for ls in ch.lessons.all %}
+    <div class="lesson-row">
+      <i class="bi bi-play-circle tick"></i>
+      <a href="{% url 'courses:lesson_edit' ls.pk %}">{{ ls.title }}</a>
+      {% with n=ls.resources.all|length %}{% if n %}<span class="chip"><i class="bi bi-paperclip"></i>{{ n }}</span>{% endif %}{% endwith %}
+      <form method="post" action="{% url 'courses:lesson_move' ls.pk 'up' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm btn-icon" aria-label="Monter" data-no-loading><i class="bi bi-arrow-up"></i></button></form>
+      <form method="post" action="{% url 'courses:lesson_move' ls.pk 'down' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm btn-icon" aria-label="Descendre" data-no-loading><i class="bi bi-arrow-down"></i></button></form>
+      <a class="btn btn-ghost btn-sm" href="{% url 'courses:lesson_edit' ls.pk %}">Modifier</a>
+      <form method="post" action="{% url 'courses:lesson_delete' ls.pk %}" data-confirm="Supprimer cette leçon ?">{% csrf_token %}<button class="btn btn-ghost btn-sm text-danger" aria-label="Supprimer la leçon"><i class="bi bi-trash"></i></button></form>
+    </div>
+  {% empty %}<div class="lesson-row small-muted">Aucune leçon. Ajoutez-en une avec le bouton « Leçon ».</div>{% endfor %}
+</div>
+{% empty %}
+<div class="panel">{% include "components/empty.html" with icon="list-task" title="Commencez par un chapitre" text="Les chapitres regroupent vos leçons. Ajoutez le premier avec le formulaire ci-dessus." %}</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "layouts/app.html" %}
+{% block title %}Mes cours{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Mes cours</h1><p>Reprenez là où vous vous êtes arrêté.</p></div><a class="btn btn-ghost" href="{% url 'courses:catalog' %}"><i class="bi bi-grid me-1"></i>Parcourir le catalogue</a></div>
+<div class="row g-4">
+{% for i in items %}
+  <div class="col-md-6 col-xl-4">
+    <article class="panel course-card">
+      {% include "components/cover.html" with course=i.course %}
+      <div class="body">
+        <h3><a class="stretched" href="{% url 'courses:detail' i.course.pk %}">{{ i.course.title }}</a></h3>
+        <div class="small-muted">{{ i.course.teacher.display_name }}</div>
+        <div class="mt-auto pt-2">
+          <div class="d-flex justify-content-between small-muted mb-1"><span>{{ i.done }} / {{ i.total }} leçons</span><strong>{{ i.pct }} %</strong></div>
+          {% include "components/progress.html" with pct=i.pct %}
+        </div>
+      </div>
+    </article>
+  </div>
+{% empty %}
+  <div class="col-12"><div class="panel">{% include "components/empty.html" with icon="journal-bookmark" title="Vous n'êtes inscrit à aucun cours" text="Parcourez le catalogue pour trouver votre premier cours." action_url="/courses/" action_label="Voir le catalogue" %}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

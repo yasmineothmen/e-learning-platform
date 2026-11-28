@@ -1,0 +1,22 @@
+{% extends "layouts/app.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Tableau de bord administrateur</h1><p>Vue d'ensemble de la plateforme.</p></div><a class="btn btn-primary" href="{% url 'accounts:user_create' %}"><i class="bi bi-person-plus me-1"></i>Nouveau compte</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="people" value=stats.users label="Utilisateurs" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="mortarboard" value=stats.students label="Étudiants" tone="green" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="person-workspace" value=stats.teachers label="Enseignants" tone="amber" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="journal-bookmark" value=stats.courses label="Cours" %}</div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-4"><div class="panel h-100"><div class="panel-head"><h2>Utilisateurs par rôle</h2></div><div class="panel-body"><div class="chart-box"><canvas data-chart="c-roles" aria-label="Répartition des utilisateurs par rôle"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="panel h-100"><div class="panel-head"><h2>Cours par statut</h2></div><div class="panel-body"><div class="chart-box"><canvas data-chart="c-status" aria-label="Cours par statut"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="panel h-100"><div class="panel-head"><h2>Inscriptions (6 mois)</h2></div><div class="panel-body">{% if monthly_chart.labels %}<div class="chart-box"><canvas data-chart="c-monthly" aria-label="Inscriptions par mois"></canvas></div>{% else %}{% include "components/empty.html" with icon="graph-up" title="Pas encore d'inscriptions" text="" %}{% endif %}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="panel"><div class="panel-head"><h2>Activités récentes</h2></div>{% include "components/feed.html" with activities=activities show_user=True %}</div></div>
+  <div class="col-lg-5"><div class="panel"><div class="panel-head"><h2>Derniers comptes</h2><a href="{% url 'accounts:user_list' %}" class="small">Tout voir</a></div>
+    {% for u in new_users %}<div class="d-flex justify-content-between px-3 py-2 border-bottom"><span>{{ u.display_name }}</span><span class="chip info">{{ u.get_role_display }}</span></div>{% endfor %}</div></div>
+</div>
+{{ roles_chart|json_script:"c-roles" }}{{ status_chart|json_script:"c-status" }}{{ monthly_chart|json_script:"c-monthly" }}
+{% endblock %}

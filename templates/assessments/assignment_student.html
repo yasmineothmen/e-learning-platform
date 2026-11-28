@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ a.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a> / Devoir</div>
+<div class="page-head"><div><h1>{{ a.title }}</h1><p>{% if a.due_date %}À rendre avant le {{ a.due_date|date:"d/m/Y H:i" }} · {% endif %}note sur {{ a.max_grade }}</p></div></div>
+<div class="row g-4"><div class="col-lg-7">
+  <div class="panel mb-4"><div class="panel-head"><h2>Consignes</h2></div><div class="panel-body"><div style="white-space:pre-line">{{ a.instructions }}</div>
+    {% if a.attachment %}<a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'assessments:assignment_file' a.pk %}"><i class="bi bi-paperclip me-1"></i>{{ a.attachment_name|default:"Document joint" }}</a>{% endif %}</div></div>
+  {% if grade %}
+  <div class="panel"><div class="panel-head"><h2>Ma note</h2></div><div class="panel-body">
+    <div class="stat-value mb-2">{{ grade.value|floatformat:"-2" }} / {{ a.max_grade }}</div>
+    {% if grade.feedback %}<p class="mb-0" style="white-space:pre-line"><strong>Commentaire :</strong> {{ grade.feedback }}</p>{% endif %}</div></div>
+  {% endif %}
+</div>
+<div class="col-lg-5"><div class="panel"><div class="panel-head"><h2>Mon rendu</h2>{% if sub %}{% if sub.is_late %}<span class="chip bad">En retard</span>{% else %}<span class="chip ok">Rendu</span>{% endif %}{% endif %}</div><div class="panel-body">
+  {% if sub %}<p class="small-muted">Envoyé le {{ sub.submitted_at|date:"d/m/Y H:i" }}{% if sub.file %} · <a href="{% url 'assessments:submission_download' sub.pk %}">{{ sub.original_name }}</a>{% endif %}</p>{% endif %}
+  {% if graded_unpublished %}<div class="chip warn mb-3">Corrigé · la note sera bientôt publiée</div>{% endif %}
+  {% if locked %}<p class="muted mb-0"><i class="bi bi-lock me-1"></i>Ce rendu est corrigé : il ne peut plus être modifié.</p>
+  {% elif form %}
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "components/form.html" %}
+      <p class="small-muted">PDF, Office, images, ZIP ou texte (20 Mo max).{% if sub %} Un nouvel envoi remplace le précédent.{% endif %}</p>
+      <button class="btn btn-primary w-100" type="submit">{% if sub %}Remplacer mon rendu{% else %}Envoyer mon devoir{% endif %}</button></form>
+  {% else %}<p class="muted mb-0"><i class="bi bi-clock-history me-1"></i>La date limite est dépassée : les rendus sont fermés.</p>{% endif %}
+</div></div></div></div>
+{% endblock %}

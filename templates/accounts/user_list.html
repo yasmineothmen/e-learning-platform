@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% load ui %}
+{% block title %}Utilisateurs{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Utilisateurs</h1><p>Créez, modifiez et désactivez les comptes de la plateforme.</p></div>
+  <a class="btn btn-primary" href="{% url 'accounts:user_create' %}"><i class="bi bi-plus-lg me-1"></i>Nouveau compte</a></div>
+<div class="panel">
+  <form class="panel-body d-flex flex-wrap gap-2 border-bottom" method="get">
+    <input class="form-control" style="max-width:260px" name="q" value="{{ q }}" placeholder="Nom, identifiant, e-mail" aria-label="Rechercher">
+    <select class="form-select" style="max-width:220px" name="role" aria-label="Rôle"><option value="">Tous les rôles</option>{% for v, l in roles %}<option value="{{ v }}" {% if v == role %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    <select class="form-select" style="max-width:170px" name="status" aria-label="Statut"><option value="">Tous les statuts</option><option value="active" {% if status == 'active' %}selected{% endif %}>Actifs</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Désactivés</option></select>
+    <button class="btn btn-primary" type="submit" data-no-loading>Filtrer</button>
+  </form>
+  <div class="table-wrap"><table class="table-x">
+    <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Statut</th><th>Inscrit le</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for u in page %}
+      <tr>
+        <td><div class="d-flex align-items-center gap-2"><span class="avatar" style="width:32px;height:32px;font-size:.75rem">{{ u|initials }}</span><div><strong>{{ u.display_name }}</strong><div class="small-muted">{{ u.username }} · {{ u.email }}</div></div></div></td>
+        <td><span class="chip info">{{ u.get_role_display }}</span></td>
+        <td>{% if u.is_active %}<span class="chip ok">Actif</span>{% else %}<span class="chip bad">Désactivé</span>{% endif %}</td>
+        <td>{{ u.date_joined|date:"d/m/Y" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-ghost btn-sm" href="{% url 'accounts:user_edit' u.pk %}">Modifier</a>
+          <a class="btn btn-ghost btn-sm" href="{% url 'accounts:user_password' u.pk %}" title="Réinitialiser le mot de passe"><i class="bi bi-key"></i></a>
+          {% if u != user %}
+          <form class="d-inline" method="post" action="{% url 'accounts:user_toggle' u.pk %}" data-confirm="{% if u.is_active %}Désactiver{% else %}Réactiver{% endif %} ce compte ?">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% if u.is_active %}Désactiver{% else %}Activer{% endif %}</button></form>
+          <form class="d-inline" method="post" action="{% url 'accounts:user_delete' u.pk %}" data-confirm="Supprimer définitivement ce compte et ses données ?">{% csrf_token %}<button class="btn btn-ghost btn-sm text-danger" type="submit" aria-label="Supprimer"><i class="bi bi-trash"></i></button></form>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">{% include "components/empty.html" with icon="people" title="Aucun utilisateur trouvé" text="Modifiez vos filtres ou créez un compte." %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+</div>
+{% include "components/pagination.html" %}
+{% endblock %}

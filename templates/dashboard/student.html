@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Bonjour {{ user.first_name|default:user.username }}</h1><p>Voici où vous en êtes.</p></div><a class="btn btn-ghost" href="{% url 'courses:catalog' %}"><i class="bi bi-grid me-1"></i>Catalogue</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="journal-bookmark" value=stats.courses label="Cours suivis" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="check2-circle" value=stats.done label="Leçons terminées" tone="green" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="list-check" value=stats.total label="Leçons au total" tone="amber" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="graph-up-arrow" value=stats.avg|stringformat:"s"|add:" %" label="Progression moyenne" %}</div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel mb-4"><div class="panel-head"><h2>Mes cours</h2><a class="small" href="{% url 'learning:my_courses' %}">Tout voir</a></div>
+      {% for i in items %}<a class="d-block px-4 py-3 border-bottom text-decoration-none" href="{% url 'courses:detail' i.course.pk %}"><div class="d-flex justify-content-between mb-1"><strong style="color:var(--ink)">{{ i.course.title }}</strong><span class="small-muted">{{ i.done }}/{{ i.total }} leçons · <strong>{{ i.pct }} %</strong></span></div>{% include "components/progress.html" with pct=i.pct %}</a>
+      {% empty %}{% include "components/empty.html" with icon="journal-bookmark" title="Aucun cours pour l'instant" text="Inscrivez-vous à un cours depuis le catalogue." action_url="/courses/" action_label="Voir le catalogue" %}{% endfor %}</div>
+    {% if items %}<div class="panel mb-4"><div class="panel-head"><h2>Progression par cours</h2></div><div class="panel-body"><div class="chart-box"><canvas data-chart="c-progress" aria-label="Progression par cours"></canvas></div></div></div>{% endif %}
+    <div class="panel"><div class="panel-head"><h2>Activités récentes</h2></div>{% include "components/feed.html" with activities=activities %}</div>
+  </div>
+  <div class="col-lg-4">
+    <div class="panel mb-4"><div class="panel-head"><h2>Devoirs à rendre</h2></div>
+      {% for a in deadlines %}<a class="d-block px-3 py-3 border-bottom text-decoration-none" href="{% url 'assessments:assignment_detail' a.pk %}"><strong style="color:var(--ink)">{{ a.title }}</strong><div class="small-muted">{{ a.course.title }} · avant le {{ a.due_date|date:"d/m H:i" }}</div></a>
+      {% empty %}<div class="empty py-4">Aucun devoir en attente.</div>{% endfor %}</div>
+    <div class="panel mb-4"><div class="panel-head"><h2>Dernières notes</h2><a class="small" href="{% url 'assessments:my_grades' %}">Tout voir</a></div>
+      {% for g in grades %}<div class="d-flex justify-content-between px-3 py-2 border-bottom"><span>{{ g.submission.assignment.title }}</span><strong>{{ g.value|floatformat:"-2" }}/{{ g.submission.assignment.max_grade }}</strong></div>{% endfor %}
+      {% for a in attempts %}<div class="d-flex justify-content-between px-3 py-2 border-bottom"><span>Quiz · {{ a.quiz.title }}</span><strong>{{ a.percent }} %</strong></div>{% endfor %}
+      {% if not grades and not attempts %}<div class="empty py-4">Aucun résultat pour l'instant.</div>{% endif %}</div>
+  </div>
+</div>
+{{ progress_chart|json_script:"c-progress" }}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% block title %}Suivi des étudiants{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Suivi des étudiants</h1><p>Progression moyenne de chaque étudiant sur ses cours.</p></div><a class="btn btn-ghost" href="{% url 'reporting:export_students' %}"><i class="bi bi-download me-1"></i>Exporter (CSV)</a></div>
+<form class="d-flex flex-wrap gap-2 align-items-center mb-3" method="get">
+  <div class="form-check"><input class="form-check-input" type="checkbox" name="low" value="1" id="low" {% if only_low %}checked{% endif %}><label class="form-check-label" for="low">Seulement la progression faible, sous</label></div>
+  <input class="form-control" style="width:90px" type="number" min="1" max="100" name="threshold" value="{{ threshold }}" aria-label="Seuil en pourcentage"><span>%</span>
+  <button class="btn btn-primary btn-sm" type="submit" data-no-loading>Appliquer</button>
+</form>
+<div class="panel"><div class="table-wrap"><table class="table-x"><thead><tr><th>Étudiant</th><th>Cours</th><th>Leçons terminées</th><th style="width:28%">Progression moyenne</th><th></th></tr></thead><tbody>
+{% for s in summaries %}<tr><td><strong>{{ s.student.display_name }}</strong><div class="small-muted">{{ s.student.email }}</div></td><td>{{ s.courses }}</td><td>{{ s.done }} / {{ s.total }}</td><td>{% include "components/progress.html" with pct=s.avg %}<span class="small-muted">{{ s.avg }} %</span></td><td class="text-end">{% if s.avg < threshold %}<span class="chip bad">Faible</span>{% endif %} <a class="btn btn-ghost btn-sm" href="{% url 'communication:compose' %}?to={{ s.student.pk }}" aria-label="Écrire"><i class="bi bi-envelope"></i></a></td></tr>
+{% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="people" title="Aucun étudiant à afficher" text="Aucun étudiant ne correspond à ces critères." %}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layouts/app.html" %}
+{% block title %}Correction{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'assessments:assignment_detail' a.pk %}">{{ a.title }}</a> / Correction</div><h1>Corriger le rendu de {{ s.student.display_name }}</h1><p>Rendu le {{ s.submitted_at|date:"d/m/Y H:i" }}{% if s.is_late %} · <span class="chip bad">En retard</span>{% endif %}</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Rendu de l'étudiant</h2></div><div class="panel-body">
+    {% if s.file %}<a class="btn btn-outline-primary btn-sm mb-3" href="{% url 'assessments:submission_download' s.pk %}"><i class="bi bi-download me-1"></i>{{ s.original_name }}</a>{% endif %}
+    {% if s.text %}<div style="white-space:pre-wrap">{{ s.text }}</div>{% elif not s.file %}<span class="muted">Rendu vide.</span>{% endif %}</div></div></div>
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Note et commentaire</h2></div><div class="panel-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "components/form.html" %}<button class="btn btn-primary" type="submit">Enregistrer la correction</button> <a class="btn btn-ghost" href="{% url 'assessments:assignment_detail' a.pk %}">Annuler</a></form></div></div></div>
+</div>
+{% endblock %}

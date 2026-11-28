@@ -1,0 +1,6 @@
+{% extends "layouts/app.html" %}
+{% block title %}Nouvelle discussion{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'communication:forum' course.pk %}">Forum</a> / Nouvelle discussion</div><h1>Nouvelle discussion</h1></div></div>
+<div class="panel" style="max-width:720px"><div class="panel-body"><form method="post" novalidate>{% csrf_token %}{% include "components/form.html" %}<button class="btn btn-primary" type="submit">Publier</button> <a class="btn btn-ghost" href="{% url 'communication:forum' course.pk %}">Annuler</a></form></div></div>
+{% endblock %}

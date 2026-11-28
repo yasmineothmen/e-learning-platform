@@ -1,0 +1,98 @@
+{% extends "layouts/app.html" %}
+{% block title %}{{ course.title }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'courses:catalog' %}">Catalogue</a> / {{ course.title }}</div>
+<div class="page-head">
+  <div>
+    <div class="d-flex flex-wrap gap-1 mb-2">
+      {% if course.category %}<span class="chip info">{{ course.category.name }}</span>{% endif %}
+      <span class="chip">{{ course.get_level_display }}</span>
+      {% if not course.is_published %}<span class="chip warn">{{ course.get_status_display }}</span>{% endif %}
+    </div>
+    <h1>{{ course.title }}</h1>
+    <p>Par {{ course.teacher.display_name }} · créé le {{ course.created_at|date:"d/m/Y" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if owner %}
+      <a class="btn btn-primary" href="{% url 'courses:manage' course.pk %}"><i class="bi bi-pencil-square me-1"></i>Gérer le contenu</a>
+      <a class="btn btn-ghost" href="{% url 'courses:students' course.pk %}"><i class="bi bi-people me-1"></i>Étudiants</a>
+      <a class="btn btn-ghost" href="{% url 'reporting:course' course.pk %}"><i class="bi bi-bar-chart me-1"></i>Statistiques</a>
+    {% endif %}
+    {% if supervisor %}<a class="btn btn-ghost" href="{% url 'reporting:course' course.pk %}"><i class="bi bi-bar-chart me-1"></i>Statistiques</a>{% endif %}
+    {% if full_access %}<a class="btn btn-ghost" href="{% url 'communication:forum' course.pk %}"><i class="bi bi-chat-dots me-1"></i>Forum</a>{% endif %}
+    {% if can_enroll %}<form method="post" action="{% url 'courses:enroll' course.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">S'inscrire au cours</button></form>{% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel mb-4">
+      {% include "components/cover.html" with course=course %}
+      <div class="panel-body"><p class="mb-0" style="white-space:pre-line">{{ course.description }}</p></div>
+    </div>
+
+    <div class="panel mb-4">
+      <div class="panel-head"><h2>Programme</h2><span class="small-muted">{{ chapters|length }} chapitre{{ chapters|length|pluralize }} · {{ lesson_total }} leçon{{ lesson_total|pluralize }}</span></div>
+      {% for ch in chapters %}
+        <div class="outline-chapter">
+          <div class="title"><span>{{ ch.title }}</span></div>
+          {% for ls in ch.lessons.all %}
+            <div class="lesson-row {% if ls.id in completed_ids %}done{% endif %} {% if next_lesson and next_lesson.id == ls.id %}current{% endif %}">
+              <i class="bi {% if ls.id in completed_ids %}bi-check-circle-fill{% else %}bi-circle{% endif %} tick"></i>
+              {% if full_access %}<a href="{% url 'learning:lesson' ls.pk %}">{{ ls.title }}</a>{% else %}<span>{{ ls.title }}</span>{% endif %}
+            </div>
+          {% empty %}<div class="lesson-row small-muted">Aucune leçon dans ce chapitre.</div>{% endfor %}
+        </div>
+      {% empty %}
+        {% include "components/empty.html" with icon="list-task" title="Programme en préparation" text="L'enseignant n'a pas encore ajouté de chapitres." %}
+      {% endfor %}
+    </div>
+
+    {% if full_access %}
+    <div class="row g-4">
+      <div class="col-md-6"><div class="panel h-100">
+        <div class="panel-head"><h3>Quiz</h3>{% if owner %}<a class="btn btn-ghost btn-sm" href="{% url 'assessments:quiz_create' course.pk %}">Ajouter</a>{% endif %}</div>
+        {% for q in quizzes %}
+          <a class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom text-decoration-none" href="{% url 'assessments:quiz_detail' q.pk %}"><span>{{ q.title }}</span>{% if not q.is_published %}<span class="chip warn">Brouillon</span>{% elif q.due_date %}<span class="small-muted">avant le {{ q.due_date|date:"d/m H:i" }}</span>{% endif %}</a>
+        {% empty %}<div class="empty py-4">Aucun quiz pour le moment.</div>{% endfor %}
+      </div></div>
+      <div class="col-md-6"><div class="panel h-100">
+        <div class="panel-head"><h3>Devoirs</h3>{% if owner %}<a class="btn btn-ghost btn-sm" href="{% url 'assessments:assignment_create' course.pk %}">Ajouter</a>{% endif %}</div>
+        {% for a in assignments %}
+          <a class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom text-decoration-none" href="{% url 'assessments:assignment_detail' a.pk %}"><span>{{ a.title }}</span>{% if not a.is_published %}<span class="chip warn">Brouillon</span>{% elif a.due_date %}<span class="small-muted">avant le {{ a.due_date|date:"d/m H:i" }}</span>{% endif %}</a>
+        {% empty %}<div class="empty py-4">Aucun devoir pour le moment.</div>{% endfor %}
+      </div></div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel mb-4"><div class="panel-body">
+      {% if enrolled and progress %}
+        <h3>Votre progression</h3>
+        <div class="d-flex justify-content-between mb-1"><strong>{{ progress.pct }} %</strong><span class="small-muted">{{ progress.done }} / {{ progress.total }} leçons</span></div>
+        {% include "components/progress.html" with pct=progress.pct %}
+        {% if next_lesson %}<a class="btn btn-primary w-100 mt-3" href="{% url 'learning:lesson' next_lesson.pk %}">{% if progress.done %}Continuer{% else %}Commencer{% endif %} : {{ next_lesson.title|truncatechars:28 }}</a>
+        {% elif progress.total %}<div class="chip ok mt-3"><i class="bi bi-trophy"></i>Cours terminé</div>{% endif %}
+        <form class="mt-3" method="post" action="{% url 'courses:unenroll' course.pk %}" data-confirm="Vous désinscrire de ce cours ? Votre progression sera conservée uniquement si vous vous réinscrivez.">{% csrf_token %}<button class="btn btn-ghost btn-sm w-100" type="submit">Se désinscrire</button></form>
+      {% else %}
+        <h3>À propos</h3>
+        <ul class="list-unstyled mb-0 d-grid gap-2">
+          <li><i class="bi bi-person me-2 muted"></i>{{ course.teacher.display_name }}</li>
+          <li><i class="bi bi-people me-2 muted"></i>{{ student_count }} étudiant{{ student_count|pluralize }} inscrit{{ student_count|pluralize }}</li>
+          <li><i class="bi bi-play-circle me-2 muted"></i>{{ lesson_total }} leçon{{ lesson_total|pluralize }}</li>
+          <li><i class="bi bi-bar-chart me-2 muted"></i>Niveau {{ course.get_level_display|lower }}</li>
+        </ul>
+        {% if user.is_student and not enrolled and not can_enroll %}<p class="small-muted mt-3 mb-0">L'inscription à ce cours n'est pas ouverte. Contactez l'enseignant.</p>{% endif %}
+      {% endif %}
+    </div></div>
+    {% if owner %}
+    <div class="panel"><div class="panel-body">
+      <h3>Zone sensible</h3>
+      <a class="btn btn-ghost w-100 mb-2" href="{% url 'courses:edit' course.pk %}">Modifier les informations</a>
+      <form method="post" action="{% url 'courses:delete' course.pk %}" data-confirm="Supprimer ce cours et tout son contenu (leçons, quiz, devoirs) ? Cette action est définitive.">{% csrf_token %}<button class="btn btn-ghost w-100 text-danger" type="submit">Supprimer le cours</button></form>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

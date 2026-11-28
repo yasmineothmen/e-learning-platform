@@ -1,0 +1,14 @@
+{% extends "layouts/app.html" %}
+{% block title %}Forum · {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a> / Forum</div><h1>Forum du cours</h1><p>Posez vos questions et échangez avec la classe.</p></div>
+  {% if can_write %}<a class="btn btn-primary" href="{% url 'communication:thread_create' course.pk %}"><i class="bi bi-plus-lg me-1"></i>Nouvelle discussion</a>{% endif %}</div>
+<div class="panel">
+{% for t in page %}
+  <a class="d-flex justify-content-between align-items-center gap-3 px-4 py-3 border-bottom text-decoration-none" href="{% url 'communication:thread' t.pk %}">
+    <span><strong style="color:var(--ink)">{{ t.title }}</strong><span class="d-block small-muted">{{ t.author.display_name }} · {{ t.created_at|date:"d/m/Y" }}</span></span>
+    <span class="chip info"><i class="bi bi-chat"></i>{{ t.reply_count|add:"-1" }} réponse{{ t.reply_count|add:"-1"|pluralize }}</span></a>
+{% empty %}{% include "components/empty.html" with icon="chat-dots" title="Aucune discussion" text="Lancez la première discussion de ce cours." %}{% endfor %}
+</div>
+{% include "components/pagination.html" %}
+{% endblock %}

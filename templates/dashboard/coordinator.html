@@ -1,0 +1,24 @@
+{% extends "layouts/app.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Vue pédagogique globale</h1><p>Progression et performances sur les cours publiés.</p></div><a class="btn btn-ghost" href="{% url 'reporting:index' %}"><i class="bi bi-bar-chart me-1"></i>Rapports</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="journal-bookmark" value=stats.courses label="Cours publiés" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="mortarboard" value=stats.students label="Étudiants actifs" tone="green" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="graph-up-arrow" value=stats.avg|stringformat:"s"|add:" %" label="Progression moyenne" tone="amber" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="exclamation-triangle" value=stats.low label="Progression faible (< 30 %)" tone="red" %}</div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="panel h-100"><div class="panel-head"><h2>Progression moyenne par cours</h2></div><div class="panel-body">{% if progress_chart.labels %}<div class="chart-box"><canvas data-chart="c-progress" aria-label="Progression moyenne par cours"></canvas></div>{% else %}{% include "components/empty.html" with icon="bar-chart" title="Pas encore d'inscriptions" text="" %}{% endif %}</div></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><div class="panel-head"><h2>Résultats aux quiz et devoirs</h2></div><div class="panel-body">{% if perf_chart.labels %}<div class="chart-box"><canvas data-chart="c-perf" aria-label="Résultats par cours"></canvas></div>{% else %}{% include "components/empty.html" with icon="bar-chart" title="Pas encore de résultats" text="" %}{% endif %}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="panel"><div class="panel-head"><h2>Cours</h2></div><div class="table-wrap"><table class="table-x"><thead><tr><th>Cours</th><th>Enseignant</th><th>Étudiants</th><th>Terminé</th><th>Progression</th></tr></thead><tbody>
+    {% for i in courses %}<tr><td><a href="{% url 'reporting:course' i.course.pk %}">{{ i.course.title }}</a></td><td>{{ i.course.teacher.display_name }}</td><td>{{ i.students }}</td><td>{{ i.completed }}</td><td>{{ i.avg }} %</td></tr>
+    {% empty %}<tr><td colspan="5">{% include "components/empty.html" with icon="journal" title="Aucun cours publié" text="" %}</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="panel"><div class="panel-head"><h2>Étudiants à suivre</h2><a class="small" href="{% url 'reporting:students' %}?low=1">Tout voir</a></div>
+    {% for s in low %}<div class="d-flex justify-content-between px-3 py-2 border-bottom"><span>{{ s.student.display_name }}<span class="d-block small-muted">{{ s.courses }} cours</span></span><span class="chip bad">{{ s.avg }} %</span></div>
+    {% empty %}<div class="empty py-4">Aucun étudiant sous le seuil de {{ threshold }} %.</div>{% endfor %}</div></div>
+</div>
+{{ progress_chart|json_script:"c-progress" }}{{ perf_chart|json_script:"c-perf" }}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "layouts/app.html" %}
+{% block title %}Tableau de bord{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Bonjour {{ user.first_name|default:user.username }}</h1><p>Voici l'état de vos cours.</p></div><a class="btn btn-primary" href="{% url 'courses:create' %}"><i class="bi bi-plus-lg me-1"></i>Nouveau cours</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="journal-richtext" value=stats.courses label="Mes cours" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="people" value=stats.students label="Inscriptions" tone="green" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="check2-square" value=stats.pending label="Devoirs à corriger" tone="red" %}</div>
+  <div class="col-sm-6 col-xl-3">{% include "components/stat.html" with icon="patch-question" value=stats.quizzes label="Quiz" tone="amber" %}</div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-6"><div class="panel h-100"><div class="panel-head"><h2>Progression moyenne par cours</h2></div><div class="panel-body">{% if items %}<div class="chart-box"><canvas data-chart="c-progress" aria-label="Progression moyenne par cours"></canvas></div>{% else %}{% include "components/empty.html" with icon="bar-chart" title="Pas encore de données" text="Créez un cours pour voir sa progression." %}{% endif %}</div></div></div>
+  <div class="col-lg-6"><div class="panel h-100"><div class="panel-head"><h2>Étudiants par cours</h2></div><div class="panel-body">{% if items %}<div class="chart-box"><canvas data-chart="c-students" aria-label="Étudiants par cours"></canvas></div>{% else %}{% include "components/empty.html" with icon="people" title="Pas encore de données" text="" %}{% endif %}</div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-7"><div class="panel mb-4"><div class="panel-head"><h2>Mes cours</h2><a class="small" href="{% url 'courses:mine' %}">Gérer</a></div>
+    <div class="table-wrap"><table class="table-x"><thead><tr><th>Cours</th><th>Étudiants</th><th style="width:30%">Progression moyenne</th></tr></thead><tbody>
+    {% for i in items %}<tr><td><a href="{% url 'courses:detail' i.course.pk %}"><strong>{{ i.course.title }}</strong></a> {% if i.course.status != 'published' %}<span class="chip warn">{{ i.course.get_status_display }}</span>{% endif %}</td><td>{{ i.students }}</td><td>{% include "components/progress.html" with pct=i.avg %}<span class="small-muted">{{ i.avg }} %</span></td></tr>
+    {% empty %}<tr><td colspan="3">{% include "components/empty.html" with icon="journal-plus" title="Aucun cours" text="Créez votre premier cours." action_url="/courses/create/" action_label="Créer un cours" %}</td></tr>{% endfor %}</tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Activités récentes</h2></div>{% include "components/feed.html" with activities=activities show_user=True %}</div></div>
+  <div class="col-lg-5"><div class="panel"><div class="panel-head"><h2>À corriger</h2><a class="small" href="{% url 'assessments:grading_queue' %}">Tout voir</a></div>
+    {% for s in pending_list %}<a class="d-flex justify-content-between px-3 py-3 border-bottom text-decoration-none" href="{% url 'assessments:submission_grade' s.pk %}"><span><strong style="color:var(--ink)">{{ s.student.display_name }}</strong><span class="d-block small-muted">{{ s.assignment.title }}</span></span><span class="small-muted">{{ s.submitted_at|date:"d/m" }}</span></a>
+    {% empty %}{% include "components/empty.html" with icon="check2-all" title="Rien à corriger" text="" %}{% endfor %}</div></div>
+</div>
+{{ progress_chart|json_script:"c-progress" }}{{ students_chart|json_script:"c-students" }}
+{% endblock %}

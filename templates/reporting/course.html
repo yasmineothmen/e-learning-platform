@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% block title %}Rapport · {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'reporting:index' %}">Rapports</a> / {{ course.title }}</div><h1>{{ course.title }}</h1><p>{{ course.teacher.display_name }} · {{ lesson_total }} leçon{{ lesson_total|pluralize }}</p></div>
+  <a class="btn btn-ghost" href="{% url 'reporting:export_course' course.pk %}"><i class="bi bi-download me-1"></i>Exporter (CSV)</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">{% include "components/stat.html" with icon="people" value=students label="Étudiants inscrits" %}</div>
+  <div class="col-md-4">{% include "components/stat.html" with icon="graph-up-arrow" value=avg|stringformat:"s"|add:" %" label="Progression moyenne" tone="amber" %}</div>
+  <div class="col-md-4">{% include "components/stat.html" with icon="trophy" value=completion|stringformat:"s"|add:" %" label="Taux de complétion" tone="green" %}</div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-5"><div class="panel h-100"><div class="panel-head"><h2>Répartition des étudiants</h2></div><div class="panel-body">{% if students %}<div class="chart-box"><canvas data-chart="c-dist" aria-label="Répartition par tranche de progression"></canvas></div>{% else %}{% include "components/empty.html" with icon="people" title="Aucun inscrit" text="" %}{% endif %}</div></div></div>
+  <div class="col-lg-7"><div class="panel h-100"><div class="panel-head"><h2>Progression par étudiant</h2></div><div class="table-wrap" style="max-height:340px;overflow:auto"><table class="table-x"><thead><tr><th>Étudiant</th><th>Leçons</th><th style="width:36%">Progression</th></tr></thead><tbody>
+    {% for r in rows %}<tr><td>{{ r.student.display_name }}</td><td>{{ r.done }}/{{ r.total }}</td><td>{% include "components/progress.html" with pct=r.pct %}<span class="small-muted">{{ r.pct }} %</span></td></tr>{% empty %}<tr><td colspan="3" class="text-center muted py-4">Aucune inscription.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Quiz</h2></div><div class="table-wrap"><table class="table-x"><thead><tr><th>Quiz</th><th>Participants</th><th>Tentatives</th><th>Moyenne</th><th>Réussites</th></tr></thead><tbody>
+    {% for q in quizzes %}<tr><td><a href="{% url 'assessments:quiz_results' q.quiz.pk %}">{{ q.quiz.title }}</a></td><td>{{ q.students }}</td><td>{{ q.attempts }}</td><td>{% if q.avg is not None %}{{ q.avg }} %{% else %}–{% endif %}</td><td>{{ q.passed }}</td></tr>{% empty %}<tr><td colspan="5" class="text-center muted py-4">Aucun quiz.</td></tr>{% endfor %}</tbody></table></div></div></div>
+  <div class="col-lg-6"><div class="panel"><div class="panel-head"><h2>Devoirs</h2></div><div class="table-wrap"><table class="table-x"><thead><tr><th>Devoir</th><th>Rendus</th><th>Corrigés</th><th>Moyenne</th></tr></thead><tbody>
+    {% for a in assignments %}<tr><td><a href="{% url 'assessments:assignment_detail' a.assignment.pk %}">{{ a.assignment.title }}</a></td><td>{{ a.submitted }}</td><td>{{ a.graded }}</td><td>{% if a.avg is not None %}{{ a.avg }} %{% else %}–{% endif %}</td></tr>{% empty %}<tr><td colspan="4" class="text-center muted py-4">Aucun devoir.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{{ chart|json_script:"c-dist" }}
+{% endblock %}

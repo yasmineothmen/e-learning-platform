@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+{% block title %}Étudiants · {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="crumbs"><a href="{% url 'courses:mine' %}">Mes cours</a> / <a href="{% url 'courses:detail' course.pk %}">{{ course.title }}</a></div><h1>Étudiants inscrits</h1><p>{{ rows|length }} inscrit{{ rows|length|pluralize }}</p></div>
+  <a class="btn btn-ghost" href="{% url 'reporting:export_course' course.pk %}"><i class="bi bi-download me-1"></i>Exporter (CSV)</a></div>
+<div class="panel mb-4"><div class="panel-body">
+  <form class="row g-2 align-items-end" method="post">{% csrf_token %}
+    <div class="col-md-6"><label class="form-label" for="{{ form.student.id_for_label }}">Inscrire un étudiant</label>{{ form.student }}{% for e in form.student.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}</div>
+    <div class="col-md-3"><button class="btn btn-primary" type="submit">Inscrire</button></div>
+  </form>
+</div></div>
+<div class="panel"><div class="table-wrap"><table class="table-x">
+  <thead><tr><th>Étudiant</th><th style="width:30%">Progression</th><th>Inscrit le</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td><strong>{{ r.student.display_name }}</strong><div class="small-muted">{{ r.student.email }}</div></td>
+      <td><div class="d-flex justify-content-between small-muted mb-1"><span>{{ r.done }} / {{ r.total }} leçons</span><strong>{{ r.pct }} %</strong></div>{% include "components/progress.html" with pct=r.pct %}</td>
+      <td>{{ r.enrollment.enrolled_at|date:"d/m/Y" }}</td>
+      <td class="text-end text-nowrap"><a class="btn btn-ghost btn-sm" href="{% url 'communication:compose' %}?to={{ r.student.pk }}"><i class="bi bi-envelope"></i> Écrire</a>
+        <form class="d-inline" method="post" action="{% url 'courses:student_remove' course.pk r.student.pk %}" data-confirm="Retirer cet étudiant du cours ?">{% csrf_token %}<button class="btn btn-ghost btn-sm text-danger" aria-label="Retirer"><i class="bi bi-person-dash"></i></button></form></td></tr>
+  {% empty %}<tr><td colspan="4">{% include "components/empty.html" with icon="people" title="Aucun étudiant inscrit" text="Les étudiants peuvent s'inscrire depuis le catalogue, ou vous pouvez les inscrire ci-dessus." %}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endblock %}
